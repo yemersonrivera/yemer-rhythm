@@ -93,24 +93,8 @@ await writeJson(join(effectDir, 'data.json'), {
 // does not claim to contain playable sound effects.
 await writeFile(join(effectDir, 'audio.zip'), Buffer.from('UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', 'base64'))
 
-await writeJson(join(particleDir, 'item.json'), metadata(3, 'CI Test Particle'))
-await writeJson(join(particleDir, 'data.json'), {
-    width: 1,
-    height: 1,
-    interpolation: false,
-    sprites: [],
-    effects: [
-        '#LANE_LINEAR',
-        '#NOTE_CIRCULAR_TAP_CYAN',
-        '#NOTE_CIRCULAR_TAP_GREEN',
-        '#NOTE_CIRCULAR_HOLD_GREEN',
-    ].map((name) => ({
-        name,
-        transform,
-        groups: [],
-    })),
-})
-await writeFile(join(particleDir, 'texture.png'), png)
+// Use the generated original particle resource in the structural pack fixture.
+await cp(join('source', 'particles', 'yemer-neon'), particleDir, { recursive: true })
 
 
 const levelDir = join(root, 'levels', 'ci-practice')
