@@ -40,6 +40,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs'
+          import { gunzipSync } from 'node:zlib'
 
           const assets = [
             'sonolus-mania-engine/EngineConfiguration',
@@ -52,14 +53,10 @@ jobs:
           for (const asset of assets) {
             const path = new URL(import.meta.resolve(asset))
             const bytes = readFileSync(path)
-            let summary
-            try {
-              const value = JSON.parse(bytes.toString('utf8'))
-              summary = `JSON object keys: ${Object.keys(value).join(', ')}`
-            } catch {
-              summary = `non-JSON resource, first bytes: ${bytes.subarray(0, 16).toString('hex')}`
-            }
-            console.log(`${asset}: ${bytes.length} bytes; ${summary}`)
+            const isGzip = bytes[0] === 0x1f && bytes[1] === 0x8b
+            const decoded = isGzip ? gunzipSync(bytes) : bytes
+            const value = JSON.parse(decoded.toString('utf8'))
+            console.log(`${asset}: ${bytes.length} stored bytes; gzip=${isGzip}; decoded=${decoded.length} bytes; root keys=${Object.keys(value).join(', ')}`)
           }
 
           const thumbnail = readFileSync(new URL(import.meta.resolve('sonolus-mania-engine/EngineThumbnail')))
