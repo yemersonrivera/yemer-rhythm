@@ -70,3 +70,6 @@ jobs:
           const thumbnail = readFileSync(new URL(import.meta.resolve('sonolus-mania-engine/EngineThumbnail')))
           console.log(`EngineThumbnail: ${thumbnail.length} bytes; PNG signature: ${thumbnail.subarray(0, 8).toString('hex')}`)
           NODE
+
+      - name: Inspect public Sonolus presentation catalog
+        run: node scripts/inspect-public-catalog.mjs
