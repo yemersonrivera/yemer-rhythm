@@ -1,10 +1,8 @@
 import { gunzipSync } from 'node:zlib'
 
-const base = 'https://haneoka.org/sonolus'
-const categories = ['skins', 'backgrounds', 'effects', 'particles']
 const headers = { 'Sonolus-Version': '1.0.0', 'User-Agent': 'YEMER-RHYTHM-resource-inspector/1.0' }
 const required = {
-    skins: ['#STAGE_COVER', '#LANE', '#STAGE_LEFT_BORDER', '#STAGE_RIGHT_BORDER', '#JUDGMENT_LINE', '#NOTE_SLOT', '#NOTE_HEAD_CYAN', '#NOTE_HEAD_GREEN', '#NOTE_TAIL_GREEN', '#NOTE_CONNECTION_GREEN'],
+    skins: ['#STAGE_COVER', '#LANE', '#STAGE_LEFT_BORDER', '#STAGE_RIGHT_BORDER', '#JUDGMENT_LINE', '#NOTE_SLOT', '#NOTE_HEAD_CYAN', '#NOTE_HEAD_GREEN', '#NOTE_TAIL_GREEN', '#NOTE_CONNECTION_GREEN', '#GRID_NEUTRAL', '#GRID_PURPLE'],
     effects: ['#STAGE', '#PERFECT', '#GREAT', '#GOOD', '#HOLD'],
     particles: ['#LANE_LINEAR', '#NOTE_CIRCULAR_TAP_CYAN', '#NOTE_CIRCULAR_TAP_GREEN', '#NOTE_CIRCULAR_HOLD_GREEN'],
 }
@@ -26,7 +24,7 @@ async function getJson(url) {
     return response.json()
 }
 
-async function inspectData(category, descriptor, candidate) {
+async function inspectData(category, descriptor, candidate, server) {
     if (!descriptor) return
     try {
         const response = await fetch(descriptor.url, { headers })
@@ -40,43 +38,52 @@ async function inspectData(category, descriptor, candidate) {
         if (category === 'particles') names = (data.effects ?? []).map(item => item.name)
         const matches = (required[category] ?? []).filter(name => names.includes(name))
         console.log('DATA CHECK:', JSON.stringify({
-            category,
-            candidate,
-            url: descriptor.url,
+            server, category, candidate, url: descriptor.url,
             gzip: bytes[0] === 0x1f && bytes[1] === 0x8b,
-            keys: Object.keys(data),
-            matchCount: matches.length,
-            matches,
+            keys: Object.keys(data), matchCount: matches.length, matches,
             requiredCount: (required[category] ?? []).length,
             names: category === 'backgrounds' ? [] : names.slice(0, 100),
         }))
     } catch (error) {
-        console.log('DATA INSPECTION FAILED:', category, descriptor.url, error.message)
+        console.log('DATA INSPECTION FAILED:', server, category, candidate, error.message)
     }
 }
 
-for (const category of categories) {
-    console.log(`\n=== ${category} ===`)
-    try {
-        const listing = await getJson(`${base}/${category}/list?page=0`)
-        const items = Array.isArray(listing.items) ? listing.items : []
-        console.log('items on first page:', items.length)
-        for (const entry of items.slice(0, 15)) {
-            const name = entry.name ?? entry.item?.name
-            if (!name) continue
+async function inspectServer(server, base, fixedCandidates = {}) {
+    for (const category of ['skins', 'backgrounds', 'effects', 'particles']) {
+        console.log(`\n=== ${server} / ${category} ===`)
+        const candidates = new Set(fixedCandidates[category] ?? [])
+        try {
+            const listing = await getJson(`${base}/${category}/list?page=0`)
+            const items = Array.isArray(listing.items) ? listing.items : []
+            console.log('items on first page:', items.length)
+            for (const entry of items.slice(0, 30)) {
+                const name = entry.name ?? entry.item?.name
+                if (name) candidates.add(name)
+            }
+        } catch (error) {
+            console.log('catalog listing failed:', server, category, error.message)
+        }
+
+        for (const name of candidates) {
             try {
                 const detail = await getJson(`${base}/${category}/${encodeURIComponent(name)}`)
                 const item = detail.item ?? detail
                 const descriptors = findDescriptors(item)
                 const data = descriptors.find(resource => resource.path.endsWith('.data'))
                     ?? descriptors.find(resource => resource.path === '$.data')
-                console.log('candidate:', JSON.stringify({ name, title: entry.title, version: entry.version }))
-                await inspectData(category, data, name)
+                console.log('candidate:', JSON.stringify({ server, category, name, title: item.title, version: item.version }))
+                await inspectData(category, data, name, server)
             } catch (error) {
-                console.log('detail inspection failed:', category, name, error.message)
+                console.log('detail inspection failed:', server, category, name, error.message)
             }
         }
-    } catch (error) {
-        console.log('catalog inspection failed:', category, error.message)
     }
 }
+
+await inspectServer('Haneoka', 'https://haneoka.org/sonolus')
+await inspectServer(
+    'Next SEKAI',
+    'https://coconut.sonolus.com/next-sekai/sonolus',
+    { skins: ['coconut-next-sekai-422', 'coconut-next-sekai-423', 'coconut-next-sekai-426'] },
+)
