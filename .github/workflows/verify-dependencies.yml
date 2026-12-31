@@ -25,6 +25,9 @@ jobs:
       - name: Check installed dependency tree
         run: npm ls --depth=0
 
+      - name: Test Mania skin adapter
+        run: npm test
+
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
