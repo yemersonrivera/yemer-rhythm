@@ -121,6 +121,34 @@ await writeJson(join(particleDir, 'data.json'), {
 })
 await writeFile(join(particleDir, 'texture.png'), png)
 
+
+const levelDir = join(root, 'levels', 'ci-practice')
+await mkdir(levelDir, { recursive: true })
+await writeJson(join(levelDir, 'item.json'), {
+    version: 1,
+    rating: 1,
+    engine: 'yemer-mania',
+    useSkin: { useDefault: true },
+    useBackground: { useDefault: true },
+    useEffect: { useDefault: true },
+    useParticle: { useDefault: true },
+    title: 'CI Practice Level',
+    artists: 'YEMER RHYTHM CI',
+    author: 'YEMER RHYTHM CI',
+    tags: [],
+})
+await writeJson(join(levelDir, 'data.json'), {
+    bgmOffset: 0,
+    entities: [
+        { archetype: 'Initialization', data: [{ name: 'lanes', value: 4 }] },
+        { archetype: 'Stage', data: [] },
+        { archetype: 'TapNote', data: [{ name: 'beat', value: 1 }, { name: 'lane', value: -1.5 }] },
+    ],
+})
+await writeFile(join(levelDir, 'cover.png'), png)
+// Empty audio is a packer-only placeholder, not playable music.
+await writeFile(join(levelDir, 'bgm.mp3'), Buffer.alloc(0))
+
 const engineItemPath = join(root, 'engines', 'yemer-mania', 'item.json')
 const engineItem = JSON.parse(await (await import('node:fs/promises')).readFile(engineItemPath, 'utf8'))
 Object.assign(engineItem, ids)
@@ -129,6 +157,6 @@ await writeJson(engineItemPath, engineItem)
 console.log(JSON.stringify({
     status: 'fixture-created',
     root,
-    note: 'CI-only structural fixture; not a playable resource pack.',
+    note: 'CI-only structural fixture with placeholder level media; not a playable resource pack.',
     references: ids,
 }, null, 2))
