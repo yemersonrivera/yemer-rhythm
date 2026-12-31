@@ -80,15 +80,15 @@ export async function generateBackground(output = join('source', 'backgrounds', 
             subtitle: { en: 'Original midnight neon background' },
             author: { en: 'YEMER' },
             tags: [],
-        }, null, 2) + '\\n'),
+        }, null, 2) + '\n'),
         writeFile(join(output, 'data.json'), JSON.stringify({
             fit: 'contain',
             color: '#080d20',
-        }, null, 2) + '\\n'),
+        }, null, 2) + '\n'),
         writeFile(join(output, 'configuration.json'), JSON.stringify({
             blur: 0,
             mask: '#00000000',
-        }, null, 2) + '\\n'),
+        }, null, 2) + '\n'),
         writeFile(join(output, 'image.png'), image),
         writeFile(join(output, 'thumbnail.png'), image),
     ])
