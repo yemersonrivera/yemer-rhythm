@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test scripts/*.test.mjs",
-    "prepare:engine": "node scripts/prepare-engine-source.mjs"
+    "prepare:engine": "node scripts/prepare-engine-source.mjs",
+    "pack": "sonolus-pack --input source --output pack"
   },
   "dependencies": {
     "@sonolus/core": "7.15.4",
@@ -16,6 +17,9 @@
     "multer": "2.2.0",
     "sonolus-mania-engine": "1.4.4",
     "typebox": "1.3.19"
+  },
+  "devDependencies": {
+    "@sonolus/pack": "5.5.3"
   },
   "engines": {
     "node": ">=22"
