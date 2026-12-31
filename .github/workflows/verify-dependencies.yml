@@ -89,6 +89,13 @@ jobs:
           test -d pack-fixture-output/repository
           node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack-fixture-output/db.json')); for (const kind of ['engines','skins','backgrounds','effects','particles','levels']) if (db[kind]?.length !== 1) throw new Error('Unexpected '+kind+' fixture count'); console.log('Sonolus packer fixture including a level built successfully')"
 
+      - name: Build the real YEMER RHYTHM resource pack
+        run: |
+          npm run build:pack
+          test -s pack/db.json
+          test -d pack/repository
+          node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack/db.json')); if (!db.engines?.some(x => x.name === 'yemer-mania')) throw new Error('YEMER Mania engine missing'); if (!db.skins?.some(x => x.name === 'yemer-original')) throw new Error('Original skin missing'); for (const kind of ['backgrounds','effects','particles']) if (!db[kind]?.some(x => x.name === 'yemer-neon')) throw new Error('Missing '+kind); console.log('Real YEMER RHYTHM resource pack passed official packer validation')"
+
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
