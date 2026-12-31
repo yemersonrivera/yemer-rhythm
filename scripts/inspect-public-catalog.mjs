@@ -1,4 +1,5 @@
 import { gunzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
 
 const headers = { 'Sonolus-Version': '1.0.0', 'User-Agent': 'YEMER-RHYTHM-resource-inspector/1.0' }
 const required = {
@@ -30,9 +31,11 @@ async function inspectDescriptorFiles(descriptors, candidate, server, category) 
             const response = await fetch(descriptor.url, { headers })
             if (!response.ok) throw new Error(`HTTP ${response.status}`)
             const bytes = Buffer.from(await response.arrayBuffer())
+            const actualHash = createHash('sha1').update(bytes).digest('hex')
             console.log('FILE CHECK:', JSON.stringify({
                 server, category, candidate, path: descriptor.path,
                 expectedSize: descriptor.size ?? null, actualSize: bytes.length,
+                expectedHash: descriptor.hash, actualHash, hashMatches: actualHash === descriptor.hash,
                 gzip: bytes[0] === 0x1f && bytes[1] === 0x8b,
                 contentType: response.headers.get('content-type'),
             }))
@@ -55,11 +58,12 @@ async function inspectData(category, descriptor, candidate, server) {
         if (category === 'effects') names = (data.clips ?? []).map(item => item.name)
         if (category === 'particles') names = (data.effects ?? []).map(item => item.name)
         const matches = (required[category] ?? []).filter(name => names.includes(name))
+        const missing = (required[category] ?? []).filter(name => !names.includes(name))
         console.log('DATA CHECK:', JSON.stringify({
             server, category, candidate, url: descriptor.url,
             gzip: bytes[0] === 0x1f && bytes[1] === 0x8b,
             keys: Object.keys(data), matchCount: matches.length, matches,
-            requiredCount: (required[category] ?? []).length,
+            requiredCount: (required[category] ?? []).length, missing,
             names: category === 'backgrounds' ? [] : names.slice(0, 100),
         }))
     } catch (error) {
@@ -71,17 +75,23 @@ async function inspectServer(server, base, fixedCandidates = {}) {
     for (const category of ['skins', 'backgrounds', 'effects', 'particles']) {
         console.log(`\n=== ${server} / ${category} ===`)
         const candidates = new Set(fixedCandidates[category] ?? [])
-        try {
-            const listing = await getJson(`${base}/${category}/list?page=0`)
-            const items = Array.isArray(listing.items) ? listing.items : []
-            console.log('items on first page:', items.length)
-            for (const entry of items.slice(0, 30)) {
-                const name = entry.name ?? entry.item?.name
-                if (name) candidates.add(name)
+        let scannedItems = 0
+        for (let page = 0; page < 5; page++) {
+            try {
+                const listing = await getJson(`${base}/${category}/list?page=${page}`)
+                const items = Array.isArray(listing.items) ? listing.items : []
+                scannedItems += items.length
+                for (const entry of items) {
+                    const name = entry.name ?? entry.item?.name
+                    if (name) candidates.add(name)
+                }
+                if (items.length === 0 || items.length < 30) break
+            } catch (error) {
+                console.log('catalog listing failed:', server, category, `page=${page}`, error.message)
+                break
             }
-        } catch (error) {
-            console.log('catalog listing failed:', server, category, error.message)
         }
+        console.log('catalog items scanned:', scannedItems, 'unique candidates:', candidates.size)
 
         for (const name of candidates) {
             try {
@@ -108,5 +118,5 @@ await inspectServer('Haneoka', 'https://haneoka.org/sonolus')
 await inspectServer(
     'Next SEKAI',
     'https://coconut.sonolus.com/next-sekai/sonolus',
-    { skins: ['coconut-next-sekai-422', 'coconut-next-sekai-423', 'coconut-next-sekai-426'] },
+    { skins: ['coconut-next-sekai-422', 'coconut-next-sekai-423', 'coconut-next-sekai-426', 'coconut-next-sekai-2', 'coconut-next-sekai-1'] },
 )
