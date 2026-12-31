@@ -40,7 +40,7 @@ jobs:
           test -s source/skins/yemer-original/thumbnail.png
           mkdir -p skin-fixture/skins
           cp -R source/skins/yemer-original skin-fixture/skins/yemer-original
-          printf '%s\\n' '{"title":{"en":"YEMER RHYTHM Skin Test"}}' > skin-fixture/info.json
+          printf '%s\n' '{"title":{"en":"YEMER RHYTHM Skin Test"}}' > skin-fixture/info.json
           npx sonolus-pack --input skin-fixture --output skin-fixture-output
           node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('skin-fixture-output/db.json')); if (db.skins?.length !== 1 || db.skins[0].name !== 'yemer-original') throw new Error('Original skin was not packed'); console.log('Original YEMER skin passed official packer validation')"
 
