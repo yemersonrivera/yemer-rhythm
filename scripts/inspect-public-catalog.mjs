@@ -24,6 +24,24 @@ async function getJson(url) {
     return response.json()
 }
 
+async function inspectDescriptorFiles(descriptors, candidate, server, category) {
+    for (const descriptor of descriptors) {
+        try {
+            const response = await fetch(descriptor.url, { headers })
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            const bytes = Buffer.from(await response.arrayBuffer())
+            console.log('FILE CHECK:', JSON.stringify({
+                server, category, candidate, path: descriptor.path,
+                expectedSize: descriptor.size ?? null, actualSize: bytes.length,
+                gzip: bytes[0] === 0x1f && bytes[1] === 0x8b,
+                contentType: response.headers.get('content-type'),
+            }))
+        } catch (error) {
+            console.log('FILE INSPECTION FAILED:', server, category, candidate, descriptor.path, error.message)
+        }
+    }
+}
+
 async function inspectData(category, descriptor, candidate, server) {
     if (!descriptor) return
     try {
@@ -73,6 +91,11 @@ async function inspectServer(server, base, fixedCandidates = {}) {
                 const data = descriptors.find(resource => resource.path.endsWith('.data'))
                     ?? descriptors.find(resource => resource.path === '$.data')
                 console.log('candidate:', JSON.stringify({ server, category, name, title: item.title, version: item.version }))
+                console.log('RESOURCE DESCRIPTORS:', JSON.stringify({
+                    server, category, candidate: name,
+                    descriptors: descriptors.map(({ path, url, hash, size }) => ({ path, url, hash, size })),
+                }))
+                await inspectDescriptorFiles(descriptors, name, server, category)
                 await inspectData(category, data, name, server)
             } catch (error) {
                 console.log('detail inspection failed:', server, category, name, error.message)
