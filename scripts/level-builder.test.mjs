@@ -22,6 +22,7 @@ testCase('builds valid Sonolus level metadata and compressed LevelData', () => {
         levelData,
     })
 
+    assert.equal(result.name, 'practice-4k')
     assert.deepEqual(result.item, {
         version: 1,
         rating: 1,
