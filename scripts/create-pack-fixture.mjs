@@ -11,7 +11,7 @@ const ids = {
 }
 
 await mkdir(join(root, 'engines', 'yemer-mania'), { recursive: true })
-await writeFile(join(root, 'info.json'), JSON.stringify({ title: { en: 'YEMER RHYTHM CI Fixture' } }, null, 2) + '\\n')
+await writeFile(join(root, 'info.json'), JSON.stringify({ title: { en: 'YEMER RHYTHM CI Fixture' } }, null, 2) + '\n')
 for (const file of [
     'item.json',
     'thumbnail.png',
