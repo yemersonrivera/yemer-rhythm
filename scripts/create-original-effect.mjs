@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import lamejs from 'lamejs'
+import { Mp3Encoder } from '@breezystack/lamejs'
 
 const SAMPLE_RATE = 44100
 const CLIPS = [
@@ -45,7 +45,7 @@ function encodeMp3(clip) {
         pcm[i] = Math.max(-32768, Math.min(32767, Math.round(sample * envelope * 11500)))
     }
 
-    const encoder = new lamejs.Mp3Encoder(1, SAMPLE_RATE, 128)
+    const encoder = new Mp3Encoder(1, SAMPLE_RATE, 128)
     const chunks = []
     for (let offset = 0; offset < pcm.length; offset += 1152) {
         const part = pcm.subarray(offset, Math.min(offset + 1152, pcm.length))
