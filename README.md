@@ -59,3 +59,15 @@ El comando `npm run level:create -- <chart.osu> <nombre> <título> <artistas> <a
 2. Completar y validar los recursos de skin, fondo, efectos y partículas.
 3. Configurar el catálogo del servidor.
 4. Desplegarlo y probarlo desde Sonolus en Android.
+
+## Despliegue en Render
+
+El repositorio incluye `render.yaml` para crear el servicio web desde un Blueprint de Render.
+
+1. Con ayuda de un padre, madre o tutor, iniciar sesión o crear una cuenta de Render si hace falta.
+2. En Render, elegir **New → Blueprint** y conectar el repositorio `yemersonrivera/yemer-rhythm`.
+3. Revisar el servicio detectado como `yemer-rhythm` y confirmar el despliegue.
+4. Esperar a que termine la compilación. Render asignará una URL pública y la aplicación la detectará mediante `RENDER_EXTERNAL_URL`.
+5. Abrir `https://TU-DOMINIO/health` y comprobar que responde con estado `ok`. Después, agregar la URL base como servidor en Sonolus.
+
+El plan gratuito puede suspender el servicio cuando no recibe tráfico, por lo que el primer acceso puede tardar en despertar. El despliegue todavía debe completarse y probarse desde el cliente Sonolus Android.
