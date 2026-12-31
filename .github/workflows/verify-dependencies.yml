@@ -96,6 +96,29 @@ jobs:
           test -d pack/repository
           node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack/db.json')); if (!db.engines?.some(x => x.name === 'yemer-mania')) throw new Error('YEMER Mania engine missing'); if (!db.skins?.some(x => x.name === 'yemer-original')) throw new Error('Original skin missing'); for (const kind of ['backgrounds','effects','particles']) if (!db[kind]?.some(x => x.name === 'yemer-neon')) throw new Error('Missing '+kind); console.log('Real YEMER RHYTHM resource pack passed official packer validation')"
 
+      - name: Smoke test the generated Sonolus server
+        run: |
+          PUBLIC_ADDRESS=http://127.0.0.1:3000 PORT=3000 npm start > /tmp/yemer-rhythm-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:3000/health > /tmp/yemer-rhythm-health.json; then
+              cat /tmp/yemer-rhythm-health.json
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/yemer-rhythm-server.log
+          exit 1
+
+      - name: Upload generated Sonolus pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: yemer-rhythm-sonolus-pack
+          path: pack/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
