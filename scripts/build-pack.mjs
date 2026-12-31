@@ -17,6 +17,8 @@ for (const script of [
     run('npm', ['run', script])
 }
 
+run(process.execPath, ['scripts/create-demo-level.mjs'])
+
 run(process.execPath, [
     'scripts/prepare-engine-source.mjs',
     'yemer-original',
