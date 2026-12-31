@@ -28,6 +28,18 @@ jobs:
       - name: Test Mania skin adapter
         run: npm test
 
+      - name: Prepare Mania engine source
+        run: |
+          node scripts/prepare-engine-source.mjs test-skin test-background test-effect test-particle
+          test -s source/engines/yemer-mania/item.json
+          test -s source/engines/yemer-mania/playData.json
+          test -s source/engines/yemer-mania/watchData.json
+          test -s source/engines/yemer-mania/previewData.json
+          test -s source/engines/yemer-mania/tutorialData.json
+          test -s source/engines/yemer-mania/configuration.json
+          test -s source/engines/yemer-mania/thumbnail.png
+          node --input-type=module -e "import fs from 'node:fs'; const item=JSON.parse(fs.readFileSync('source/engines/yemer-mania/item.json')); for (const key of ['skin','background','effect','particle']) if (!item[key]) throw new Error('Missing '+key); console.log('Generated engine source structure OK')"
+
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
