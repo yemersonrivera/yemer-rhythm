@@ -35,3 +35,33 @@ jobs:
           node --input-type=module -e "for (const path of ['sonolus-mania-engine', 'sonolus-mania-engine/EngineConfiguration', 'sonolus-mania-engine/EnginePlayData', 'sonolus-mania-engine/EngineWatchData', 'sonolus-mania-engine/EnginePreviewData', 'sonolus-mania-engine/EngineTutorialData', 'sonolus-mania-engine/EngineThumbnail']) console.log(path + ': ' + import.meta.resolve(path))"
           echo "Installed package files:"
           find node_modules/sonolus-mania-engine -maxdepth 4 -type f | sort
+
+      - name: Inspect Mania asset formats
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs'
+
+          const assets = [
+            'sonolus-mania-engine/EngineConfiguration',
+            'sonolus-mania-engine/EnginePlayData',
+            'sonolus-mania-engine/EngineWatchData',
+            'sonolus-mania-engine/EnginePreviewData',
+            'sonolus-mania-engine/EngineTutorialData',
+          ]
+
+          for (const asset of assets) {
+            const path = new URL(import.meta.resolve(asset))
+            const bytes = readFileSync(path)
+            let summary
+            try {
+              const value = JSON.parse(bytes.toString('utf8'))
+              summary = `JSON object keys: ${Object.keys(value).join(', ')}`
+            } catch {
+              summary = `non-JSON resource, first bytes: ${bytes.subarray(0, 16).toString('hex')}`
+            }
+            console.log(`${asset}: ${bytes.length} bytes; ${summary}`)
+          }
+
+          const thumbnail = readFileSync(new URL(import.meta.resolve('sonolus-mania-engine/EngineThumbnail')))
+          console.log(`EngineThumbnail: ${thumbnail.length} bytes; PNG signature: ${thumbnail.subarray(0, 8).toString('hex')}`)
+          NODE
