@@ -59,6 +59,14 @@ jobs:
             console.log(`${asset}: ${bytes.length} stored bytes; gzip=${isGzip}; decoded=${decoded.length} bytes; root keys=${Object.keys(value).join(', ')}`)
           }
 
+          for (const asset of ['sonolus-mania-engine/EnginePlayData', 'sonolus-mania-engine/EngineWatchData', 'sonolus-mania-engine/EnginePreviewData', 'sonolus-mania-engine/EngineTutorialData']) {
+            const bytes = readFileSync(new URL(import.meta.resolve(asset)))
+            const value = JSON.parse(gunzipSync(bytes).toString('utf8'))
+            for (const key of ['skin', 'effect', 'particle']) {
+              if (value[key]) console.log(`\n${asset}.${key}: ${JSON.stringify(value[key], null, 2)}`)
+            }
+          }
+
           const thumbnail = readFileSync(new URL(import.meta.resolve('sonolus-mania-engine/EngineThumbnail')))
           console.log(`EngineThumbnail: ${thumbnail.length} bytes; PNG signature: ${thumbnail.subarray(0, 8).toString('hex')}`)
           NODE
