@@ -68,20 +68,31 @@ The Haneoka public Sonolus service documents endpoints for listing skins, backgr
 
 CI inspection of Haneoka's first sample items established:
 
-- **Effects:** `ourNotesEffect` contains the exact Mania effect clip names `#STAGE`, `#PERFECT`, `#GREAT`, `#GOOD`, and `#HOLD`. This is a promising compatible effect candidate, subject to checking audio/resource metadata and pack integration.
+- **Effects:** `ourNotesEffect` and the other inspected Our Notes effect variants contain all five exact Mania effect clip names: `#STAGE`, `#PERFECT`, `#GREAT`, `#GOOD`, and `#HOLD`. This is a promising compatible effect candidate, subject to checking audio/resource metadata and pack integration.
 - **Skins:** sampled `ourNotesSkin`, `ourNotesSkin002`, and `ourNotesSkin003` contain Bandori-style sprite names such as `notes_tap_side_*` and `notes_flick_*`, not the required Mania names such as `#LANE` and `#NOTE_HEAD_CYAN`. They are not drop-in Mania skins.
-- **Particles:** sampled Haneoka particle sets contain game-specific names such as `Our Notes Native Normal W4 P0`, not Mania's required `#LANE_LINEAR` and `#NOTE_CIRCULAR_TAP_CYAN`. They are not drop-in Mania particle sets.
+- **Particles:** all three inspected Haneoka particle sets contain game-specific names such as `Our Notes Native Normal W4 P0`, not Mania's required `#LANE_LINEAR` and `#NOTE_CIRCULAR_TAP_CYAN`. They are not drop-in Mania particle sets.
 - **Backgrounds:** valid background data descriptors were found. Background data uses a different schema from the sprite/effect/particle name maps, so it is a plausible generic resource candidate but still needs pack validation.
 
-This means the Haneoka catalog is **partially useful, not a complete compatible resource set**. The effect resource is the strongest candidate found so far; a Mania-compatible skin and particle resource still need to be found or authored. Do not copy unrelated item IDs into the Mania engine just because the files download successfully.
+The widened CI scan completed successfully and checked up to 15 catalog entries per category (the catalog returned only 3 particle entries on its first page). It confirmed the effect-name matches and the absence of exact Mania particle names in those inspected particle sets. This is a successful inspection run, not proof that the final pack works.
+
+### Additional Mania-compatible skin leads
+
+Community posts report that Sonolus skins can be reused across engines, including Osu!Mania. Two leads are worth validating as actual resource data rather than assuming compatibility from the post:
+
+- A Touhou Danmaku Kagura skin author explicitly says their skin works with Osu!Mania: [community post](https://www.reddit.com/r/sonolus/comments/1yc3kc4/coming_from_gensokyo_to_sonolus/).
+- A MUSYNX Theme 1 skin author also says the recreated skin works with Osu!Mania and provides Day/Night variants hosted in a Next SEKAI collection. One item page is [MUSYNX Theme 1 DAY](https://coconut.sonolus.com/next-sekai/skins/coconut-next-sekai-422).
+
+These are leads only. The resource descriptors and texture files have not yet been fetched and checked for every required Mania sprite, so neither is marked as a verified drop-in skin. Cross-engine usability is supported by the Sonolus level-configuration documentation, which says a level can select skins, backgrounds, SFX, and particles from other servers and collections: [Sonolus level configuration](https://wiki.sonolus.com/getting-started/explore/level-configuration).
+
+This means the Haneoka catalog is **partially useful, not a complete compatible resource set**. The effect resource is the strongest verified candidate; a Mania-compatible skin and particle resource still need to be found or authored. Do not copy unrelated item IDs into the Mania engine just because the files download successfully.
 
 Reference: [Haneoka Sonolus API documentation](https://github.com/haneoka-gakuen/docs/blob/main/src/content/docs/sonolus/index.md).
 
 ## Next implementation procedure
 
-1. Inspect more candidate skins and particles, including additional catalog entries, for the exact Mania names.
-2. Validate the candidate effect and background item metadata and resource files against the pack schema.
-3. If no suitable skin or particle exists, create original compatible resources rather than referencing unrelated items.
+1. Fetch the resource descriptors and textures for the MUSYNX and Touhou skin leads; compare their sprite names against every required Mania name, including preview-only sprites.
+2. Continue searching for a compatible Mania particle set; if none exists, create an original particle resource with the correct effect names and valid texture/data.
+3. Validate the candidate effect and background item metadata and resource files against the pack schema.
 4. Assemble the engine source using the package's actual exported data and valid resource dependencies.
 5. Run `@sonolus/pack` and confirm it produces `pack/db.json` and `pack/repository/`.
 6. Start the server and verify the engine appears in the Sonolus client.
