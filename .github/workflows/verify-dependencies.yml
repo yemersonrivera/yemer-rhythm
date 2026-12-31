@@ -44,6 +44,15 @@ jobs:
           npx sonolus-pack --input skin-fixture --output skin-fixture-output
           node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('skin-fixture-output/db.json')); if (db.skins?.length !== 1 || db.skins[0].name !== 'yemer-original') throw new Error('Original skin was not packed'); console.log('Original YEMER skin passed official packer validation')"
 
+      - name: Generate original Sonolus background
+        run: |
+          npm run background:generate
+          test -s source/backgrounds/yemer-neon/item.json
+          test -s source/backgrounds/yemer-neon/data.json
+          test -s source/backgrounds/yemer-neon/configuration.json
+          test -s source/backgrounds/yemer-neon/image.png
+          test -s source/backgrounds/yemer-neon/thumbnail.png
+
       - name: Prepare Mania engine source
         run: |
           node scripts/prepare-engine-source.mjs test-skin test-background test-effect test-particle
