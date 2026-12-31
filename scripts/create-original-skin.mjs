@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { deflateSync, gzipSync } from 'node:zlib'
+import { deflateSync } from 'node:zlib'
 
 const WIDTH = 256
 const HEIGHT = 192
@@ -129,9 +129,9 @@ export async function generateSkin(output = join('source', 'skins', 'yemer-origi
             x4: { x4: 1 }, y4: { y4: 1 },
         },
     }))
-    const data = gzipSync(Buffer.from(JSON.stringify({
+    const data = Buffer.from(JSON.stringify({
         width: WIDTH, height: HEIGHT, interpolation: false, sprites,
-    })))
+    }, null, 2) + '\n')
     await mkdir(output, { recursive: true })
     await Promise.all([
         writeFile(join(output, 'item.json'), JSON.stringify({
