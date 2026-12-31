@@ -34,7 +34,7 @@ await writeFile('source/info.json', JSON.stringify({
     backgrounds: { en: 'Backgrounds' },
     effects: { en: 'Effects' },
     particles: { en: 'Particles' },
-}, null, 2) + '\\n')
+}, null, 2) + '\n')
 
 run('npx', ['sonolus-pack', '--input', 'source', '--output', 'pack'])
 
