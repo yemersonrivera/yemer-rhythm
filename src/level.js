@@ -54,6 +54,7 @@ export function buildSonolusLevel({
     }
 
     return {
+        name,
         item,
         data: gzipSync(Buffer.from(JSON.stringify(levelData))),
     }
