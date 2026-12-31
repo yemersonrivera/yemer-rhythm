@@ -32,6 +32,17 @@ jobs:
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
 
+
+      - name: Inspect Mania engine database metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import { databaseEngineItem } from 'sonolus-mania-engine'
+          console.log('Mania databaseEngineItem:', JSON.stringify(databaseEngineItem, null, 2))
+          for (const key of ['version', 'title', 'subtitle', 'author', 'tags', 'skin', 'background', 'effect', 'particle']) {
+            if (!(key in databaseEngineItem)) console.log('DATABASE ITEM FIELD NOT PRESENT:', key)
+          }
+          NODE
+
       - name: Inspect installed Mania package layout
         run: |
           echo "Resolved package entrypoints:"
