@@ -13,7 +13,8 @@
     "background:generate": "node scripts/create-original-background.mjs",
     "level:create": "node scripts/create-level.mjs",
     "particle:generate": "node scripts/create-original-particle.mjs",
-    "effect:generate": "node scripts/create-original-effect.mjs"
+    "effect:generate": "node scripts/create-original-effect.mjs",
+    "build:pack": "node scripts/build-pack.mjs"
   },
   "dependencies": {
     "@sonolus/core": "7.15.4",
