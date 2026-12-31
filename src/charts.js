@@ -15,7 +15,7 @@ export function convertOsuManiaChart(osuText, offset = 0) {
         throw new RangeError(`YEMER RHYTHM admite únicamente 2K, 3K y 4K; el chart indica ${mc.lanes}K.`)
     }
 
-    if (!Array.isArray(mc.objects) || mc.objects.length === 0) {
+    if (!Array.isArray(mc.objects) || !mc.objects.some(object => object.type === 'tap' || object.type === 'hold')) {
         throw new Error('El chart no contiene notas ni cambios de BPM.')
     }
 
