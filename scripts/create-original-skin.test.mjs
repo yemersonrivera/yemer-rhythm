@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { gunzipSync } from 'node:zlib'
 import { generateSkin } from './create-original-skin.mjs'
 
 test('generates a complete original Mania skin resource set', async () => {
@@ -13,7 +12,7 @@ test('generates a complete original Mania skin resource set', async () => {
         assert.equal(result.sprites, 12)
         assert.deepEqual(result.texture, [256, 192])
         const item = JSON.parse(await readFile(join(dir, 'item.json'), 'utf8'))
-        const data = JSON.parse(gunzipSync(await readFile(join(dir, 'data.json'))).toString('utf8'))
+        const data = JSON.parse(await readFile(join(dir, 'data.json'), 'utf8'))
         const texture = await readFile(join(dir, 'texture.png'))
         const thumbnail = await readFile(join(dir, 'thumbnail.png'))
         assert.equal(item.version, 4)
