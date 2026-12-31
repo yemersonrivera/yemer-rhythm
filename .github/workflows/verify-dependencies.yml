@@ -101,15 +101,19 @@ jobs:
           PUBLIC_ADDRESS=http://127.0.0.1:3000 PORT=3000 npm start > /tmp/yemer-rhythm-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          HEALTH_OK=0
           for attempt in $(seq 1 20); do
             if curl --fail --silent http://127.0.0.1:3000/health > /tmp/yemer-rhythm-health.json; then
               cat /tmp/yemer-rhythm-health.json
-              exit 0
+              HEALTH_OK=1
+              break
             fi
             sleep 1
           done
-          cat /tmp/yemer-rhythm-server.log
-          exit 1
+          if [ "$HEALTH_OK" -ne 1 ]; then
+            cat /tmp/yemer-rhythm-server.log
+            exit 1
+          fi
           curl --fail --silent --show-error -D /tmp/yemer-rhythm-headers.txt http://127.0.0.1:3000/sonolus/info -o /tmp/yemer-rhythm-info.json
           grep -i '^Sonolus-Version: 1.1.5' /tmp/yemer-rhythm-headers.txt
           node --input-type=module -e "import fs from 'node:fs'; const info=JSON.parse(fs.readFileSync('/tmp/yemer-rhythm-info.json')); if (!info.title) throw new Error('Sonolus server info is missing title'); console.log('Sonolus 1.1.5 server handshake OK')"
