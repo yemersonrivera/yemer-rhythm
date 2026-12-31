@@ -11,6 +11,7 @@ Servidor en desarrollo para Sonolus, enfocado en charts estilo osu!mania de 2K, 
 - Generador de una skin original YEMER RHYTHM.
 - Preparación del motor Mania y validación estructural del paquete con el empaquetador oficial de Sonolus.
 - Comando para incluir portada y audio en los recursos de un nivel.
+- Pruebas de integración del comando: generación de archivos del nivel, copia exacta de portada/audio y rechazo de entradas incompletas.
 
 **Importante:** el repositorio todavía no ofrece un catálogo público listo para jugar. La conversión de charts y las pruebas del empaquetado no sustituyen una prueba real dentro de Sonolus. Aún faltan integrar recursos completos, publicar el servidor y validar la experiencia en el cliente Android.
 
@@ -36,7 +37,7 @@ npm run level:create -- chart.osu practica-4k "Práctica 4K" "Artista" "YEMER" 1
 npm run pack
 ```
 
-El último ejemplo copia los archivos indicados al directorio del nivel con los nombres `cover.png` y `bgm.mp3`. Deben ser archivos válidos y el usuario debe tener permiso para utilizarlos. El comando espera ambos archivos juntos; no acepta solo uno.
+El último ejemplo copia los archivos indicados al directorio del nivel con los nombres `cover.png` y `bgm.mp3`. Deben ser archivos válidos y el usuario debe tener permiso para utilizarlos. El comando espera ambos archivos juntos; no acepta solo uno. `npm test` incluye pruebas de integración que verifican la creación de los archivos, la copia de ambos recursos y el rechazo cuando falta uno.
 
 Para iniciar el servidor, primero debe existir el directorio `pack/` generado por el empaquetador y configurarse `PUBLIC_ADDRESS` con la URL pública real:
 
