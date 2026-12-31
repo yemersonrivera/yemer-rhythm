@@ -48,6 +48,21 @@ Engine source resources supported by the current CLI are `thumbnail.png`, `playD
 
 Official format and CLI: [Sonolus Pack README](https://github.com/Sonolus/sonolus-pack).
 
+
+## Verified resource names used by Mania data
+
+The latest CI inspection successfully decompressed the GZIP engine assets and parsed them as JSON. The data confirms these resource names:
+
+- Play and watch skin sprites: `#STAGE_COVER`, `#LANE`, `#STAGE_LEFT_BORDER`, `#STAGE_RIGHT_BORDER`, `#JUDGMENT_LINE`, `#NOTE_SLOT`, `#NOTE_HEAD_CYAN`, `#NOTE_HEAD_GREEN`, `#NOTE_TAIL_GREEN`, and `#NOTE_CONNECTION_GREEN`.
+- Play and watch effect clips: `#STAGE`, `#PERFECT`, `#GREAT`, `#GOOD`, and `#HOLD`.
+- Play and watch particle effects: `#LANE_LINEAR`, `#NOTE_CIRCULAR_TAP_CYAN`, `#NOTE_CIRCULAR_TAP_GREEN`, and `#NOTE_CIRCULAR_HOLD_GREEN`.
+- Preview skin additionally uses `#GRID_NEUTRAL` and `#GRID_PURPLE`.
+- Tutorial data uses a smaller subset of the skin and effect names.
+
+These are the internal sprite/clip/effect names referenced by engine scripts, not the names of the four top-level Sonolus resource items. The top-level engine item still needs valid skin, background, effect, and particle item IDs. We must find compatible resource packs that actually provide the listed names before assembling the engine item.
+
+The Mania package distribution does not include an `EngineRom` export. The current pack CLI documents `rom.bin` as optional, so the initial pack investigation should not treat a ROM file as a confirmed blocker. The engine still needs its required data resources and valid resource references.
+
 ## Next implementation procedure
 
 1. Finish inspecting the exported Mania data formats in CI.
