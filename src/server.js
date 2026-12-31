@@ -3,7 +3,7 @@ import { Sonolus } from '@sonolus/express'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
-const publicAddress = process.env.PUBLIC_ADDRESS
+const publicAddress = process.env.PUBLIC_ADDRESS ?? process.env.RENDER_EXTERNAL_URL
 
 if (!publicAddress) {
     throw new Error('Define PUBLIC_ADDRESS con la URL pública del servidor antes de iniciar.')
