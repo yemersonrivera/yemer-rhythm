@@ -110,6 +110,9 @@ jobs:
           done
           cat /tmp/yemer-rhythm-server.log
           exit 1
+          curl --fail --silent --show-error -D /tmp/yemer-rhythm-headers.txt http://127.0.0.1:3000/sonolus/info -o /tmp/yemer-rhythm-info.json
+          grep -i '^Sonolus-Version: 1.1.5' /tmp/yemer-rhythm-headers.txt
+          node --input-type=module -e "import fs from 'node:fs'; const info=JSON.parse(fs.readFileSync('/tmp/yemer-rhythm-info.json')); if (!info.title) throw new Error('Sonolus server info is missing title'); console.log('Sonolus 1.1.5 server handshake OK')"
 
       - name: Upload generated Sonolus pack
         uses: actions/upload-artifact@v4
