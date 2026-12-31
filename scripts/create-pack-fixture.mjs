@@ -82,16 +82,8 @@ await writeFile(join(skinDir, 'texture.png'), png)
 
 await cp(join('source', 'backgrounds', 'yemer-neon'), backgroundDir, { recursive: true })
 
-await writeJson(join(effectDir, 'item.json'), metadata(5, 'CI Test Effect'))
-await writeJson(join(effectDir, 'data.json'), {
-    clips: ['#STAGE', '#PERFECT', '#GREAT', '#GOOD', '#HOLD'].map((name) => ({
-        name,
-        filename: 'silent.mp3',
-    })),
-})
-// Empty ZIP is sufficient to exercise packer resource handling; this fixture
-// does not claim to contain playable sound effects.
-await writeFile(join(effectDir, 'audio.zip'), Buffer.from('UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==', 'base64'))
+// Use the generated original MP3 clips and ZIP archive in the structural pack fixture.
+await cp(join('source', 'effects', 'yemer-neon'), effectDir, { recursive: true })
 
 // Use the generated original particle resource in the structural pack fixture.
 await cp(join('source', 'particles', 'yemer-neon'), particleDir, { recursive: true })
