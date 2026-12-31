@@ -11,7 +11,8 @@
     "pack": "sonolus-pack --input source --output pack",
     "skin:generate": "node scripts/create-original-skin.mjs",
     "background:generate": "node scripts/create-original-background.mjs",
-    "level:create": "node scripts/create-level.mjs"
+    "level:create": "node scripts/create-level.mjs",
+    "particle:generate": "node scripts/create-original-particle.mjs"
   },
   "dependencies": {
     "@sonolus/core": "7.15.4",
