@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { gunzipSync } from 'node:zlib'
 import testCase from 'node:test'
 import { buildSonolusLevel } from '../src/level.js'
 
@@ -12,7 +11,7 @@ const levelData = {
     ],
 }
 
-testCase('builds valid Sonolus level metadata and compressed LevelData', () => {
+testCase('builds official Sonolus level source metadata and plain LevelData', () => {
     const result = buildSonolusLevel({
         name: 'practice-4k',
         title: 'Practice 4K',
@@ -36,7 +35,7 @@ testCase('builds valid Sonolus level metadata and compressed LevelData', () => {
         author: 'YEMER RHYTHM',
         tags: [],
     })
-    assert.deepEqual(JSON.parse(gunzipSync(result.data).toString('utf8')), levelData)
+    assert.deepEqual(result.data, levelData)
 })
 
 testCase('rejects unsafe level names and missing metadata', () => {
