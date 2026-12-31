@@ -64,15 +64,24 @@ The Mania package distribution does not include an `EngineRom` export. The curre
 
 ## External resource source inspected
 
-The Haneoka public Sonolus service documents endpoints for listing skins, backgrounds, effects, particles, and engines at `https://haneoka.org/sonolus`. Its public catalog includes presentation resources for its own rhythm-game content. This is useful as a reference for how real resource items and SRL downloads are exposed, but it is **not yet a compatible Mania resource source**: none of its returned resource data has been inspected or verified against Mania's required internal names. Do not copy its item IDs into the Mania engine until that compatibility is proven.
+The Haneoka public Sonolus service documents endpoints for listing skins, backgrounds, effects, particles, and engines at `https://haneoka.org/sonolus`. Its public catalog includes presentation resources for its own rhythm-game content. The catalog inspector now downloads and decompresses sample resource data rather than relying on item titles alone.
+
+CI inspection of Haneoka's first sample items established:
+
+- **Effects:** `ourNotesEffect` contains the exact Mania effect clip names `#STAGE`, `#PERFECT`, `#GREAT`, `#GOOD`, and `#HOLD`. This is a promising compatible effect candidate, subject to checking audio/resource metadata and pack integration.
+- **Skins:** sampled `ourNotesSkin`, `ourNotesSkin002`, and `ourNotesSkin003` contain Bandori-style sprite names such as `notes_tap_side_*` and `notes_flick_*`, not the required Mania names such as `#LANE` and `#NOTE_HEAD_CYAN`. They are not drop-in Mania skins.
+- **Particles:** sampled Haneoka particle sets contain game-specific names such as `Our Notes Native Normal W4 P0`, not Mania's required `#LANE_LINEAR` and `#NOTE_CIRCULAR_TAP_CYAN`. They are not drop-in Mania particle sets.
+- **Backgrounds:** valid background data descriptors were found. Background data uses a different schema from the sprite/effect/particle name maps, so it is a plausible generic resource candidate but still needs pack validation.
+
+This means the Haneoka catalog is **partially useful, not a complete compatible resource set**. The effect resource is the strongest candidate found so far; a Mania-compatible skin and particle resource still need to be found or authored. Do not copy unrelated item IDs into the Mania engine just because the files download successfully.
 
 Reference: [Haneoka Sonolus API documentation](https://github.com/haneoka-gakuen/docs/blob/main/src/content/docs/sonolus/index.md).
 
 ## Next implementation procedure
 
-1. Inspect real resource item data and SRL descriptors from a candidate public Sonolus catalog.
-2. Verify whether its skin, background, effect, and particle resources satisfy the Mania engine's exact names and data requirements.
-3. If no suitable complete set exists, create original compatible resources rather than referencing unrelated items.
+1. Inspect more candidate skins and particles, including additional catalog entries, for the exact Mania names.
+2. Validate the candidate effect and background item metadata and resource files against the pack schema.
+3. If no suitable skin or particle exists, create original compatible resources rather than referencing unrelated items.
 4. Assemble the engine source using the package's actual exported data and valid resource dependencies.
 5. Run `@sonolus/pack` and confirm it produces `pack/db.json` and `pack/repository/`.
 6. Start the server and verify the engine appears in the Sonolus client.
