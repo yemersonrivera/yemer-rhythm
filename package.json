@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "test": "node --test scripts/*.test.mjs",
     "prepare:engine": "node scripts/prepare-engine-source.mjs",
-    "pack": "sonolus-pack --input source --output pack"
+    "pack": "sonolus-pack --input source --output pack",
+    "skin:generate": "node scripts/create-original-skin.mjs"
   },
   "dependencies": {
     "@sonolus/core": "7.15.4",
