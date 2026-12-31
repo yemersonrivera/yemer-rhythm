@@ -1,32 +1,39 @@
 # Dependency compatibility checkpoint
 
-## Verified package metadata
+## Verified in GitHub Actions
 
-The Mania engine package currently declares:
+The repository's pinned dependency set now installs successfully under Node.js 22.
 
+The workflow completed all of these checks:
+
+- `npm install --no-audit --no-fund`
+- `npm ls --depth=0`
+- Import smoke test for `Sonolus` from `@sonolus/express`
+- Import smoke tests for `databaseEngineItem`, `osuToMC`, and `mcToLevelData` from `sonolus-mania-engine`
+
+Pinned packages checked:
+
+- `@sonolus/core@7.15.4`
+- `@sonolus/express@7.5.4`
+- `express@4.22.2`
+- `multer@2.2.0`
 - `sonolus-mania-engine@1.4.4`
-- Peer/runtime dependency: `@sonolus/core ~7.15.4`
-- Its package exports include `EngineConfiguration`, `EnginePlayData`, `EngineWatchData`, `EnginePreviewData`, and `EngineThumbnail`.
-- Its build script generates the runtime resources from the engine's play/watch/preview/tutorial projects.
+- `typebox@1.3.19`
 
-The current `main` branch metadata of `@sonolus/express` declares version `7.6.0` and peer dependencies:
+See the [successful GitHub Actions run](https://github.com/yemersonrivera/yemer-rhythm/actions/runs/52914187078).
 
-- `@sonolus/core ~7.16.0`
-- `express ^5.3.0`
-- `multer ^2.5.0`
-- `typebox ^1.4.3`
+## What this proves (and what it does not)
 
-## Compatibility conclusion
+The package versions can be installed together, npm reports a valid top-level dependency tree, and the expected JavaScript exports can be imported.
 
-The current Mania package and current Express package target different `@sonolus/core` minor versions. Do not upgrade the server scaffold to Express 7.6.0 without first finding a compatible Mania release or proving that the packages can safely share the required core version.
+This does **not** yet prove that the server starts, that the Mania resources are assembled correctly, or that a chart can be played in Sonolus. Those checks require a complete generated pack and a runtime test.
 
-The repository currently pins Express 7.5.4 and Core 7.15.4, but the exact 7.5.4 source tag was not available at the expected Git tag URL. Therefore those pins are not yet verified as a working pair.
+The current `@sonolus/express@7.5.4` and Mania `1.4.4` pair is therefore install- and import-verified, but not yet end-to-end verified.
 
 ## Next verification steps
 
-1. Resolve the exact published peer-dependency metadata for `@sonolus/express@7.5.4`.
-2. Confirm that its peer dependencies accept the existing Mania engine's Core version.
-3. Run a clean dependency install and inspect the resolved dependency tree.
-4. Only then implement pack generation and test the server.
-
-No runtime compatibility or successful server startup is claimed by this checkpoint.
+1. Inspect the installed Mania package's actual resource entry points and generated asset layout.
+2. Build the engine's required resource folders and complete `item.json` references.
+3. Generate `pack/db.json` and `pack/repository/` with `@sonolus/pack`.
+4. Start the Express server and test its health and Sonolus endpoints.
+5. Load a test chart in the Sonolus client.
