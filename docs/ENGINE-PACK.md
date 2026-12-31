@@ -48,7 +48,6 @@ Engine source resources supported by the current CLI are `thumbnail.png`, `playD
 
 Official format and CLI: [Sonolus Pack README](https://github.com/Sonolus/sonolus-pack).
 
-
 ## Verified resource names used by Mania data
 
 The latest CI inspection successfully decompressed the GZIP engine assets and parsed them as JSON. The data confirms these resource names:
@@ -63,13 +62,20 @@ These are the internal sprite/clip/effect names referenced by engine scripts, no
 
 The Mania package distribution does not include an `EngineRom` export. The current pack CLI documents `rom.bin` as optional, so the initial pack investigation should not treat a ROM file as a confirmed blocker. The engine still needs its required data resources and valid resource references.
 
+## External resource source inspected
+
+The Haneoka public Sonolus service documents endpoints for listing skins, backgrounds, effects, particles, and engines at `https://haneoka.org/sonolus`. Its public catalog includes presentation resources for its own rhythm-game content. This is useful as a reference for how real resource items and SRL downloads are exposed, but it is **not yet a compatible Mania resource source**: none of its returned resource data has been inspected or verified against Mania's required internal names. Do not copy its item IDs into the Mania engine until that compatibility is proven.
+
+Reference: [Haneoka Sonolus API documentation](https://github.com/haneoka-gakuen/docs/blob/main/src/content/docs/sonolus/index.md).
+
 ## Next implementation procedure
 
-1. Finish inspecting the exported Mania data formats in CI.
-2. Identify compatible, valid Sonolus skin, background, effect, and particle resources, and verify their data schemas and names.
-3. Assemble the engine source using the package's actual exported data and valid resource dependencies.
-4. Run `@sonolus/pack` and confirm it produces `pack/db.json` and `pack/repository/`.
-5. Start the server and verify the engine appears in the Sonolus client.
+1. Inspect real resource item data and SRL descriptors from a candidate public Sonolus catalog.
+2. Verify whether its skin, background, effect, and particle resources satisfy the Mania engine's exact names and data requirements.
+3. If no suitable complete set exists, create original compatible resources rather than referencing unrelated items.
+4. Assemble the engine source using the package's actual exported data and valid resource dependencies.
+5. Run `@sonolus/pack` and confirm it produces `pack/db.json` and `pack/repository/`.
+6. Start the server and verify the engine appears in the Sonolus client.
 
 ## Current status
 
