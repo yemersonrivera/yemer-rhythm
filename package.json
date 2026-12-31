@@ -10,6 +10,7 @@
     "prepare:engine": "node scripts/prepare-engine-source.mjs",
     "pack": "sonolus-pack --input source --output pack",
     "skin:generate": "node scripts/create-original-skin.mjs",
+    "background:generate": "node scripts/create-original-background.mjs",
     "level:create": "node scripts/create-level.mjs"
   },
   "dependencies": {
