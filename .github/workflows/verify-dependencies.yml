@@ -28,3 +28,10 @@ jobs:
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
+
+      - name: Inspect installed Mania package layout
+        run: |
+          echo "Resolved package entrypoints:"
+          node --input-type=module -e "for (const path of ['sonolus-mania-engine', 'sonolus-mania-engine/EngineConfiguration', 'sonolus-mania-engine/EnginePlayData', 'sonolus-mania-engine/EngineWatchData', 'sonolus-mania-engine/EnginePreviewData', 'sonolus-mania-engine/EngineTutorialData', 'sonolus-mania-engine/EngineThumbnail']) console.log(path + ': ' + import.meta.resolve(path))"
+          echo "Installed package files:"
+          find node_modules/sonolus-mania-engine -maxdepth 4 -type f | sort
