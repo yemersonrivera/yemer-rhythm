@@ -141,7 +141,7 @@ export async function generateSkin(output = join('source', 'skins', 'yemer-origi
             author: { en: 'YEMER' },
             tags: [],
         }, null, 2) + '\n'),
-        writeFile(join(output, 'data.gz'), data),
+        writeFile(join(output, 'data.json'), data),
         writeFile(join(output, 'texture.png'), texture),
         writeFile(join(output, 'thumbnail.png'), texture),
     ])
