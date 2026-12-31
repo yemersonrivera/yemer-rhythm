@@ -62,7 +62,8 @@ for (let i = 0; i < pcm.length; i += 1152) {
 }
 const tail = encoder.flush()
 if (tail.length) chunks.push(Buffer.from(tail))
-const audio = Buffer.concat([...chunks, Buffer.from(tail.length ? [] : [])])
+if (tail.length) chunks.push(Buffer.from(tail))
+const audio = Buffer.concat(chunks)
 if (audio.length < 100 || audio[0] !== 0xff) throw new Error('MP3 original inválido')
 
 // A simple valid PNG cover with a purple/blue gradient.
