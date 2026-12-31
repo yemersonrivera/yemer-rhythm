@@ -25,6 +25,17 @@ run(process.execPath, [
     'yemer-neon',
 ])
 
+await writeFile('source/info.json', JSON.stringify({
+    title: { en: 'YEMER RHYTHM' },
+    description: { en: 'Original 2K / 3K / 4K rhythm charts for Sonolus.' },
+    levels: { en: 'Levels' },
+    engines: { en: 'Engines' },
+    skins: { en: 'Skins' },
+    backgrounds: { en: 'Backgrounds' },
+    effects: { en: 'Effects' },
+    particles: { en: 'Particles' },
+}, null, 2) + '\\n')
+
 run('npx', ['sonolus-pack', '--input', 'source', '--output', 'pack'])
 
 await access('pack/db.json')
