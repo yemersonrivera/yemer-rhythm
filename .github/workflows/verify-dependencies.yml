@@ -43,6 +43,14 @@ jobs:
           test -s source/engines/yemer-mania/thumbnail.png
           node --input-type=module -e "import fs from 'node:fs'; const item=JSON.parse(fs.readFileSync('source/engines/yemer-mania/item.json')); for (const key of ['skin','background','effect','particle']) if (!item[key]) throw new Error('Missing '+key); console.log('Generated engine source structure OK')"
 
+      - name: Build isolated Sonolus packer fixture
+        run: |
+          node scripts/create-pack-fixture.mjs
+          npx sonolus-pack --input pack-fixture --output pack-fixture-output
+          test -s pack-fixture-output/db.json
+          test -d pack-fixture-output/repository
+          node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack-fixture-output/db.json')); for (const kind of ['engines','skins','backgrounds','effects','particles']) if (db[kind]?.length !== 1) throw new Error('Unexpected '+kind+' fixture count'); console.log('Sonolus packer fixture built successfully')"
+
       - name: Verify Sonolus package exports
         run: |
           node --input-type=module -e "import { Sonolus } from '@sonolus/express'; import { databaseEngineItem, osuToMC, mcToLevelData } from 'sonolus-mania-engine'; if (typeof Sonolus !== 'function' || !databaseEngineItem || typeof osuToMC !== 'function' || typeof mcToLevelData !== 'function') process.exit(1); console.log('Sonolus and Mania exports OK')"
