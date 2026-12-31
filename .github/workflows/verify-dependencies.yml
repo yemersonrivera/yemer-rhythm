@@ -62,7 +62,7 @@ jobs:
           npx sonolus-pack --input pack-fixture --output pack-fixture-output
           test -s pack-fixture-output/db.json
           test -d pack-fixture-output/repository
-          node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack-fixture-output/db.json')); for (const kind of ['engines','skins','backgrounds','effects','particles']) if (db[kind]?.length !== 1) throw new Error('Unexpected '+kind+' fixture count'); console.log('Sonolus packer fixture built successfully')"
+          node --input-type=module -e "import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('pack-fixture-output/db.json')); for (const kind of ['engines','skins','backgrounds','effects','particles','levels']) if (db[kind]?.length !== 1) throw new Error('Unexpected '+kind+' fixture count'); console.log('Sonolus packer fixture including a level built successfully')"
 
       - name: Verify Sonolus package exports
         run: |
