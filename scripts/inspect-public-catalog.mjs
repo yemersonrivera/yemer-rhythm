@@ -85,7 +85,7 @@ async function inspectServer(server, base, fixedCandidates = {}) {
                     const name = entry.name ?? entry.item?.name
                     if (name) candidates.add(name)
                 }
-                if (items.length === 0 || items.length < 30) break
+                if (items.length === 0) break
             } catch (error) {
                 console.log('catalog listing failed:', server, category, `page=${page}`, error.message)
                 break
