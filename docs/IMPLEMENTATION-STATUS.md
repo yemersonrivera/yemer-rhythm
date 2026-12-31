@@ -10,20 +10,28 @@ The repository contains an initial Node.js server scaffold with:
 - A health endpoint at `/health`.
 - Sonolus routes mounted through `Sonolus.router`.
 
-## Dependency compatibility: verified at install/import level
+## Dependency and conversion status
 
 GitHub Actions successfully installed the pinned dependency set, checked it with `npm ls --depth=0`, and imported the required Sonolus and Mania exports.
 
-This confirms package installation and those module exports. It does not yet verify server startup, pack loading, chart rendering, or gameplay.
+The new `src/charts.js` module exports `convertOsuManiaChart(osuText, offset)`. It uses the upstream Mania converter to produce Sonolus level data and validates:
 
-See [DEPENDENCY-COMPATIBILITY.md](./DEPENDENCY-COMPATIBILITY.md).
+- Supported 2K, 3K, and 4K lane counts.
+- Presence of at least one tap or hold note.
+- Finite offset and valid beat positions.
+- Note lanes within the chart's lane range.
+- Hold notes with a valid end beat.
+
+GitHub Actions run **#54** completed successfully after the latest empty-chart validation was added. This confirms the current source passes the existing workflow, including skin generation, isolated packer fixture validation, dependency checks, and catalog inspection.
+
+These checks do not yet verify a complete chart upload pipeline, server startup, pack loading, chart rendering, or gameplay.
 
 ## Pack and runtime status
 
-- The `pack/` directory has not been generated.
-- The Mania engine's complete database engine item and required resources have not yet been assembled into the pack.
-- The installed Mania package files and resource layout are being inspected through CI.
-- The server has not yet passed a runtime startup test.
+- The `pack/` directory has not been generated as a deployable production pack.
+- The Mania engine's complete database engine item and required resources have not yet been assembled into a production pack.
+- The original YEMER RHYTHM skin generator passes its structural and packer-fixture checks.
+- The server has not yet passed a runtime startup test with a complete pack.
 - No hosting provider or public URL has been configured.
 - No test chart has been loaded in the Sonolus client.
 
@@ -36,4 +44,4 @@ Before starting the server, the current scaffold expects:
 
 ## Next implementation step
 
-Inspect the installed Mania package's actual files and resource entrypoints, then assemble and validate a real Sonolus pack before attempting deployment.
+Connect validated chart conversion to a real Sonolus level creation flow, then assemble and validate the complete engine and resource pack before attempting deployment.
