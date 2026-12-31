@@ -53,6 +53,14 @@ jobs:
           test -s source/backgrounds/yemer-neon/image.png
           test -s source/backgrounds/yemer-neon/thumbnail.png
 
+      - name: Generate and validate original Mania particles
+        run: |
+          npm run particle:generate
+          test -s source/particles/yemer-neon/item.json
+          test -s source/particles/yemer-neon/data.json
+          test -s source/particles/yemer-neon/texture.png
+          test -s source/particles/yemer-neon/thumbnail.png
+
       - name: Prepare Mania engine source
         run: |
           node scripts/prepare-engine-source.mjs test-skin test-background test-effect test-particle
