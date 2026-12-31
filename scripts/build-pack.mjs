@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { access, readFile } from 'node:fs/promises'
+import { access, readFile, writeFile } from 'node:fs/promises'
 
 function run(command, args) {
     const result = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
