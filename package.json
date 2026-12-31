@@ -1,0 +1,21 @@
+{
+  "name": "yemer-rhythm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor de charts de 2K, 3K y 4K para Sonolus",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@sonolus/core": "7.15.4",
+    "@sonolus/express": "7.5.4",
+    "express": "4.22.2",
+    "multer": "2.2.0",
+    "sonolus-mania-engine": "1.4.4",
+    "typebox": "1.3.19"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
