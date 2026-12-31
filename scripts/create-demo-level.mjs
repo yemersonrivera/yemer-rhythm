@@ -62,7 +62,6 @@ for (let i = 0; i < pcm.length; i += 1152) {
 }
 const tail = encoder.flush()
 if (tail.length) chunks.push(Buffer.from(tail))
-if (tail.length) chunks.push(Buffer.from(tail))
 const audio = Buffer.concat(chunks)
 if (audio.length < 100 || audio[0] !== 0xff) throw new Error('MP3 original inválido')
 
@@ -100,10 +99,10 @@ const dir=join('source','levels',level.name)
 await mkdir(dir,{recursive:true})
 const item={
   ...level.item,
-  useSkin:{useDefault:false,value:'yemer-original'},
-  useBackground:{useDefault:false,value:'yemer-neon'},
-  useEffect:{useDefault:false,value:'yemer-neon'},
-  useParticle:{useDefault:false,value:'yemer-neon'},
+  useSkin:{useDefault:false,item:'yemer-original'},
+  useBackground:{useDefault:false,item:'yemer-neon'},
+  useEffect:{useDefault:false,item:'yemer-neon'},
+  useParticle:{useDefault:false,item:'yemer-neon'},
 }
 await Promise.all([
   writeFile(join(dir,'item.json'),JSON.stringify(item,null,2)+'\n'),
