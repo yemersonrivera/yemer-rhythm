@@ -53,6 +53,14 @@ jobs:
           test -s source/backgrounds/yemer-neon/image.png
           test -s source/backgrounds/yemer-neon/thumbnail.png
 
+      - name: Generate and validate original Mania sound effects
+        run: |
+          npm run effect:generate
+          test -s source/effects/yemer-neon/item.json
+          test -s source/effects/yemer-neon/data.json
+          test -s source/effects/yemer-neon/audio.zip
+          test -s source/effects/yemer-neon/thumbnail.png
+
       - name: Generate and validate original Mania particles
         run: |
           npm run particle:generate
