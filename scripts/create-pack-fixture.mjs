@@ -1,4 +1,4 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const root = 'pack-fixture'
@@ -42,7 +42,7 @@ const skinDir = join(root, 'skins', ids.skin)
 const backgroundDir = join(root, 'backgrounds', ids.background)
 const effectDir = join(root, 'effects', ids.effect)
 const particleDir = join(root, 'particles', ids.particle)
-for (const dir of [skinDir, backgroundDir, effectDir, particleDir]) {
+for (const dir of [skinDir, effectDir, particleDir]) {
     await mkdir(dir, { recursive: true })
     await writeFile(join(dir, 'thumbnail.png'), png)
 }
@@ -80,16 +80,7 @@ await writeJson(join(skinDir, 'data.json'), {
 })
 await writeFile(join(skinDir, 'texture.png'), png)
 
-await writeJson(join(backgroundDir, 'item.json'), metadata(2, 'CI Test Background'))
-await writeJson(join(backgroundDir, 'data.json'), {
-    fit: 'contain',
-    color: '#101020',
-})
-await writeJson(join(backgroundDir, 'configuration.json'), {
-    blur: 0,
-    mask: '#00000000',
-})
-await writeFile(join(backgroundDir, 'image.png'), png)
+await cp(join('source', 'backgrounds', 'yemer-neon'), backgroundDir, { recursive: true })
 
 await writeJson(join(effectDir, 'item.json'), metadata(5, 'CI Test Effect'))
 await writeJson(join(effectDir, 'data.json'), {
