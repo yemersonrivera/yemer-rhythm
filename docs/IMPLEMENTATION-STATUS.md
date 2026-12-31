@@ -1,6 +1,6 @@
 # Implementation status
 
-## Initial server scaffold
+## Server scaffold
 
 The repository contains an initial Node.js server scaffold with:
 
@@ -10,17 +10,20 @@ The repository contains an initial Node.js server scaffold with:
 - A health endpoint at `/health`.
 - Sonolus routes mounted through `Sonolus.router`.
 
-## Dependency compatibility: not yet verified
+## Dependency compatibility: verified at install/import level
 
-The package pins in `package.json` are provisional. The Mania engine 1.4.4 metadata requires `@sonolus/core ~7.15.4`, while the current `@sonolus/express` main-branch package metadata targets Core 7.16 and newer Express peer dependencies.
+GitHub Actions successfully installed the pinned dependency set, checked it with `npm ls --depth=0`, and imported the required Sonolus and Mania exports.
 
-See [DEPENDENCY-COMPATIBILITY.md](./DEPENDENCY-COMPATIBILITY.md). Do not treat the current scaffold as installable or deployable until a compatible published version pair is confirmed.
+This confirms package installation and those module exports. It does not yet verify server startup, pack loading, chart rendering, or gameplay.
 
-## What is not finished
+See [DEPENDENCY-COMPATIBILITY.md](./DEPENDENCY-COMPATIBILITY.md).
+
+## Pack and runtime status
 
 - The `pack/` directory has not been generated.
-- The Mania engine's complete database engine item and resources have not yet been assembled into the pack.
-- No clean dependency installation or runtime test has been performed.
+- The Mania engine's complete database engine item and required resources have not yet been assembled into the pack.
+- The installed Mania package files and resource layout are being inspected through CI.
+- The server has not yet passed a runtime startup test.
 - No hosting provider or public URL has been configured.
 - No test chart has been loaded in the Sonolus client.
 
@@ -31,4 +34,6 @@ Before starting the server, the current scaffold expects:
 - `PUBLIC_ADDRESS`: the public base URL of the server, without a trailing slash.
 - `PORT`: optional; defaults to `3000`.
 
-The next implementation task is to verify a compatible dependency set, then generate and validate the Mania pack.
+## Next implementation step
+
+Inspect the installed Mania package's actual files and resource entrypoints, then assemble and validate a real Sonolus pack before attempting deployment.
