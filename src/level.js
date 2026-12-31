@@ -1,11 +1,8 @@
-import { gzipSync } from 'node:zlib'
-
 /**
- * Build the two resources required for a Sonolus level:
- * its packer item metadata and its GZip-compressed LevelData JSON.
+ * Build the source files for one Sonolus level.
  *
- * Audio and cover files are separate required level resources and must be
- * supplied when assembling the final level directory.
+ * The official @sonolus/pack CLI processes data.json and creates the
+ * compressed repository resource. Keep LevelData as plain JSON here.
  */
 export function buildSonolusLevel({
     name,
@@ -53,9 +50,5 @@ export function buildSonolusLevel({
         tags: [],
     }
 
-    return {
-        name,
-        item,
-        data: gzipSync(Buffer.from(JSON.stringify(levelData))),
-    }
+    return { name, item, data: levelData }
 }
