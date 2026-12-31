@@ -40,26 +40,18 @@ Upstream references:
 
 ## Official pack generation format
 
-The official `@sonolus/pack` CLI reads a source directory and generates an output directory containing:
+The official `@sonolus/pack` CLI reads a source directory and generates an output directory containing `db.json` and `repository/`. Its documented options are `-i, --input` (default `source`) and `-o, --output` (default `pack`).
 
-- `db.json`
-- `repository/` with processed resources
+The current CLI schema validates engine item metadata with version 13, localized title/subtitle/author, tags, and four required string references: `skin`, `background`, `effect`, and `particle`. The packer then checks that every one of those referenced item names exists in its corresponding resource collection. Therefore, an engine cannot simply omit those references or use a level's `useDefault` setting to bypass them.
 
-Its documented options are:
+Engine source resources supported by the current CLI are `thumbnail.png`, `playData.json`, `watchData.json`, `previewData.json`, `tutorialData.json`, and `configuration.json` (with optional `rom.bin`). The CLI schema also requires the associated skin, background, effect, and particle resource items to exist. We must provide valid resources or reuse compatible existing resources; placeholder JSON or guessed resource names would not establish a working engine.
 
-- `-i, --input <directory>` (defaults to `source`)
-- `-o, --output <directory>` (defaults to `pack`)
-
-The source format has an `info.json` at its root and folders such as `engines/{name}`, `skins/{name}`, `backgrounds/{name}`, `effects/{name}`, and `particles/{name}`.
-
-An engine item requires references to a skin, background, effect, and particle. Its resources include `thumbnail.png`, `playData.json`, `tutorialData.json`, and `configuration.json`; watch and preview data are also supported by the current pack CLI. Resource references must point to real matching items.
-
-Official format and CLI: [Sonolus Pack README](https://github.com/sonolus/sonolus-pack).
+Official format and CLI: [Sonolus Pack README](https://github.com/Sonolus/sonolus-pack).
 
 ## Next implementation procedure
 
-1. Inspect the contents and formats of the generated Mania data entry points in a clean Node 22 environment.
-2. Confirm how Sonolus represents default skin, background, effect, and particle references in a valid engine item.
+1. Finish inspecting the exported Mania data formats in CI.
+2. Identify compatible, valid Sonolus skin, background, effect, and particle resources, and verify their data schemas and names.
 3. Assemble the engine source using the package's actual exported data and valid resource dependencies.
 4. Run `@sonolus/pack` and confirm it produces `pack/db.json` and `pack/repository/`.
 5. Start the server and verify the engine appears in the Sonolus client.
