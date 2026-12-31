@@ -6,7 +6,8 @@
   "description": "Servidor de charts de 2K, 3K y 4K para Sonolus",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "prepare:engine": "node scripts/prepare-engine-source.mjs"
   },
   "dependencies": {
     "@sonolus/core": "7.15.4",
