@@ -19,6 +19,20 @@ for (const script of [
 
 run(process.execPath, ['scripts/create-demo-level.mjs'])
 
+// Convert the community-provided osu!mania chart and attach its MP3 from the repository.
+run(process.execPath, [
+    'scripts/create-level.mjs',
+    'Idol-oshi_no_ko.osu.txt',
+    'idol-oshi-no-ko',
+    'Idol — Oshi no Ko',
+    'YOASOBI',
+    'YEMER RHYTHM',
+    '1',
+    '0',
+    'source/levels/anime-opening-01/cover.png',
+    'audio.mp3',
+])
+
 run(process.execPath, [
     'scripts/prepare-engine-source.mjs',
     'yemer-original',
