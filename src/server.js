@@ -1,5 +1,6 @@
 import express from 'express'
 import { Sonolus } from '@sonolus/express'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -22,6 +23,10 @@ app.get('/health', (_request, response) => {
         name: 'YEMER RHYTHM',
         catalog: 'not-configured',
     })
+})
+
+app.get(['/editor', '/editor/'], (_request, response) => {
+    response.sendFile(fileURLToPath(new URL('../public/editor.html', import.meta.url)))
 })
 
 app.use(sonolus.router)
