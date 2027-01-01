@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d1c"><title>YEMER RHYTHM Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#100d1c;--panel:#1b162b;--line:#382c50;--pink:#d96cff;--cyan:#65e4ed;--muted:#aaa0bc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#382052,var(--bg) 55%);color:#f7f1ff;font:15px system-ui, sans-serif}
+header{padding:20px 16px 12px;max-width:980px;margin:auto}h1{font-size:23px;margin:0}header p{margin:5px 0;color:var(--muted);font-size:13px}
+main{max-width:980px;margin:auto;padding:8px 12px 30px;display:grid;gap:12px}.panel{background:#1b162bdf;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px #0003}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted)}input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:#100d1c;padding:10px;min-width:0}input[type=file]{font-size:12px;padding:8px}button{background:#342148;border-color:#69458a;font-weight:650;cursor:pointer}button.primary{background:linear-gradient(120deg,#8e43b5,#4d55a7);border:0}button:disabled{opacity:.4}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.toolbar button{flex:1}
+#clock{font-variant-numeric:tabular-nums;color:var(--cyan);font-size:20px;font-weight:700}audio{width:100%;margin-top:8px}
+.board-wrap{overflow-x:auto}.board{display:grid;grid-template-columns:repeat(4,minmax(58px,1fr));gap:6px;min-width:260px;margin-top:10px}.lane{height:210px;border:1px solid #58416f;border-radius:9px;background:repeating-linear-gradient(to bottom,#21192f 0,#21192f 39px,#342543 40px,#342543 41px);position:relative;overflow:hidden;touch-action:manipulation}.lane:active{background-color:#45305b}.lane b{position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#bca9d2;font-size:12px}.note{position:absolute;left:15%;right:15%;height:13px;border-radius:5px;background:linear-gradient(90deg,var(--pink),var(--cyan));box-shadow:0 0 12px #d96cff88;transform:translateY(-50%);pointer-events:none}
+.hint{color:var(--muted);font-size:12px;line-height:1.5}.notes{display:grid;gap:6px;max-height:180px;overflow:auto}.note-row{display:flex;justify-content:space-between;align-items:center;background:#120f1d;padding:8px 10px;border-radius:8px;font-size:13px}.note-row button{padding:5px 9px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(min-width:700px){.controls{grid-template-columns:repeat(4,minmax(0,1fr))}.workspace{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.board .lane{height:300px}}
+</style></head>
+<body>
+<header><h1>🎵 YEMER RHYTHM <span style="color:var(--pink)">EDITOR</span></h1><p>Editor táctil · primera versión 4K · tus charts se crean en este dispositivo</p></header>
+<main>
+<section class="panel">
+<div class="controls">
+<div class="field"><label for="title">Nombre del nivel</label><input id="title" value="Mi primer chart" maxlength="80"></div>
+<div class="field"><label for="artist">Artista</label><input id="artist" placeholder="Nombre del artista" maxlength="80"></div>
+<div class="field"><label for="bpm">BPM</label><input id="bpm" type="number" min="30" max="300" value="120"></div>
+<div class="field"><label for="difficulty">Dificultad</label><select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option></select></div>
+<div class="field"><label for="audioFile">Canción de audio</label><input id="audioFile" type="file" accept="audio/*"></div>
+<div class="field"><label>Tiempo actual</label><div id="clock">00:00.000</div></div>
+</div>
+<audio id="audio" controls></audio>
+<div class="toolbar"><button id="play" class="primary">▶ Reproducir</button><button id="undo">↶ Deshacer</button><button id="clear">Borrar todo</button><button id="export">⬇ Exportar .osu</button></div>
+<p class="hint">Cargá un audio, reproducilo y tocá uno de los 4 carriles para colocar una nota en el tiempo actual. Exportá el chart como archivo .osu para convertirlo después al formato de Sonolus.</p>
+</section>
+<div class="workspace">
+<section class="panel"><strong>4K · Zona de notas</strong><div class="board-wrap"><div class="board" id="board">
+<div class="lane" data-lane="0"><b>1</b></div><div class="lane" data-lane="1"><b>2</b></div><div class="lane" data-lane="2"><b>3</b></div><div class="lane" data-lane="3"><b>4</b></div>
+</div></div><p class="hint">Cada toque añade una nota al carril elegido. En esta primera versión las notas se colocan usando el tiempo del audio.</p></section>
+<section class="panel"><strong>Notas del chart</strong><p class="hint" id="count">0 notas</p><div class="notes" id="notes"><p class="hint">Todavía no hay notas. Reproducí la canción y tocá un carril.</p></div></section>
+</div>
+<footer>YEMER RHYTHM · Guardá tus exportaciones en tu dispositivo. Esta versión no publica automáticamente al servidor.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), audio=$('audio');let notes=[],objectUrl=null;
+const time=()=>Math.max(0,audio.currentTime||0);
+const stamp=n=>{const m=Math.floor(n/60),s=Math.floor(n%60),ms=Math.floor((n%1)*1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(ms).padStart(3,'0')};
+function render(){ $('count').textContent=notes.length+' nota'+(notes.length===1?'':'s');$('notes').innerHTML='';if(!notes.length){$('notes').innerHTML='<p class="hint">Todavía no hay notas. Reproducí la canción y tocá un carril.</p>'}notes.forEach((n,i)=>{const row=document.createElement('div');row.className='note-row';row.innerHTML='<span>'+stamp(n.time)+' · Carril '+(n.lane+1)+'</span><button type="button">Quitar</button>';row.querySelector('button').onclick=()=>{notes.splice(i,1);render()};$('notes').append(row)});document.querySelectorAll('.lane').forEach(l=>{l.querySelectorAll('.note').forEach(x=>x.remove());notes.forEach(n=>{if(n.lane===Number(l.dataset.lane)){const mark=document.createElement('i');mark.className='note';const duration=Math.max(1,audio.duration||30);mark.style.top=(8+Math.min(.88,n.time/duration*.88)*88)+'%';l.append(mark)}})})}
+document.querySelectorAll('.lane').forEach(l=>l.addEventListener('click',()=>{notes.push({lane:Number(l.dataset.lane),time:Number(time().toFixed(3))});notes.sort((a,b)=>a.time-b.time);render()}));
+$('audioFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;audio.load()});
+$('play').onclick=()=>{if(audio.paused){audio.play().catch(()=>{});$('play').textContent='⏸ Pausar'}else{audio.pause();$('play').textContent='▶ Reproducir'}};
+audio.addEventListener('play',()=>$('play').textContent='⏸ Pausar');audio.addEventListener('pause',()=>$('play').textContent='▶ Reproducir');
+audio.addEventListener('timeupdate',()=>$('clock').textContent=stamp(time()));
+$('undo').onclick=()=>{notes.pop();render()};$('clear').onclick=()=>{if(confirm('¿Borrar todas las notas de este chart?')){notes=[];render()}};
+$('export').onclick=()=>{const bpm=Number($('bpm').value);if(!Number.isFinite(bpm)||bpm<30||bpm>300){alert('Ingresá un BPM entre 30 y 300.');return}const title=$('title').value.trim()||'Yemer Chart',artist=$('artist').value.trim()||'Unknown';const beat=60000/bpm;const rows=notes.map(n=>{const beatPos=n.time*1000/beat;const measure=Math.floor(beatPos/4),within=beatPos%4;const tick=Math.round((within/4)*1920);const ms=Math.round(n.time*1000);return {lane:n.lane,ms,measure,tick}}).sort((a,b)=>a.ms-b.ms);const lines=['osu file format v14','','[General]','AudioFilename: audio.mp3','Mode: 3','','[Metadata]','Title:'+title,'Artist:'+artist,'Creator:YEMER RHYTHM','Version:'+ $('difficulty').value,'Source:YEMER RHYTHM','Tags:YEMER RHYTHM','','[Difficulty]','HPDrainRate:5','CircleSize:4','OverallDifficulty:5','ApproachRate:5','SliderMultiplier:1.4','SliderTickRate:1','','[TimingPoints]','0,'+beat+',4,2,1,60,1,0','','[HitObjects]',...rows.map(n=>(n.lane*128+64)+',192,'+n.ms+',1,0,0:0:0:0:')];const blob=new Blob([lines.join('\n')+'\n'],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=title.replace(/[^a-z0-9-_]+/gi,'_')+'.osu';a.click();URL.revokeObjectURL(url)};
+render();
+</script></body></html>
